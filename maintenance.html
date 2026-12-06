@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>版本更新维护 · 小琪AI</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#f7f8fa;color:#22252c;
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;
+    padding:28px 16px}
+  .card{width:100%;max-width:620px;background:#fff;border:1px solid #e8eaed;border-radius:14px;
+    box-shadow:0 3px 20px rgba(20,25,45,.06);padding:34px 36px 28px}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:.06em;
+    color:#8a5f13;background:#fff4dd;border:1px solid #f0d9a6;border-radius:99px;
+    padding:5px 12px;margin-bottom:20px}
+  .badge i{width:6px;height:6px;border-radius:50%;background:#e0a33a;display:block}
+  .notyet .badge{color:#3b5b8c;background:#eaf1fb;border-color:#cbdcf3}
+  .notyet .badge i{background:#6d94d6}
+  .done .badge{color:#19704a;background:#e8f7ee;border-color:#bfe6cf}
+  .done .badge i{background:#28a06a}
+  h1{font-size:24px;font-weight:650;letter-spacing:-.3px;margin:0 0 8px;line-height:1.5}
+  .sub{color:#7a828f;font-size:13.5px;margin:0 0 24px}
+  .timebox{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+    background:#f6f8fc;border:1px solid #e9edf5;border-radius:10px;padding:14px 16px;margin-bottom:24px}
+  .timebox .k{font-size:12px;color:#8b929e;flex:0 0 auto}
+  .timebox .v{font-size:13.5px;font-weight:600;color:#333a47}
+  .count{font-variant-numeric:tabular-nums;font-size:20px;font-weight:650;color:#4d6bfe;
+    letter-spacing:.5px;margin-left:auto}
+  .done .timebox,.done .count{display:none}
+  h2{font-size:13.5px;font-weight:650;color:#3a4150;margin:0 0 10px}
+  ul{margin:0 0 22px;padding-left:19px}
+  li{margin:0 0 7px;font-size:13.5px;color:#5c6070}
+  li::marker{color:#b7bcc5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+  .box{border:1px solid #eceef1;border-radius:9px;padding:12px 14px}
+  .box .t{font-size:11.5px;color:#9aa0ab;margin-bottom:6px}
+  .box .c{font-size:13px;color:#4a505d;line-height:1.75}
+  .box.ok .t{color:#3f9a70}
+  .note{font-size:12.5px;color:#8b929e;line-height:1.85;border-top:1px solid #eceef1;
+    padding-top:16px;margin-bottom:20px}
+  .btns{display:flex;flex-wrap:wrap;gap:9px}
+  .btns a,.btns button{font:inherit;font-size:13px;text-decoration:none;padding:9px 16px;
+    border-radius:8px;cursor:pointer;border:1px solid #dfe3ea;background:#fff;color:#4a505d}
+  .btns a:hover,.btns button:hover{background:#f4f6fa}
+  .btns .primary{background:#4d6bfe;border-color:#4d6bfe;color:#fff;font-weight:600}
+  .btns .primary:hover{background:#4260ea}
+  .sign{text-align:right;font-size:11.5px;color:#a4aab3;margin-top:22px}
+  .done h1{color:#19704a}
+  [hidden]{display:none!important}
+  @media(max-width:520px){body{padding:14px 12px;align-items:flex-start}
+    .card{padding:24px 20px 22px;margin-top:10px}h1{font-size:21px}
+    .count{margin-left:0;width:100%;font-size:18px}.two{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="badge" id="badge"><i></i><span id="badgeTxt">更新维护中</span></div>
+  <h1 id="title">版本更新维护期间</h1>
+  <p class="sub" id="sub">维护期间，账号登录、对话与消息发送及聊天记录同步暂停服务；已保存数据与访问地址保持不变。</p>
+
+  <div class="timebox" id="timebox">
+    <span class="k" id="timeK">恢复时间</span>
+    <span class="v" id="timeV">见下方倒计时</span>
+    <span class="count" id="count">--:--:--</span>
+  </div>
+
+  <h2>本次更新内容</h2>
+  <ul>
+    <li>首页调整为居中问候布局，新增文字入场动效；快捷入口扩充至八项</li>
+    <li>站内公告改为单行滚动展示，增加公告图标、悬停暂停及关闭状态记忆</li>
+    <li>对话区增加面板边框；设置改为右侧抽屉，按账号、通知、关于分类</li>
+    <li>「网址提取文件」接入对话页，支持文件卡片、重命名及下载</li>
+    <li>版本更新维护页、自动跳转及公告全文页同步上线</li>
+    <li>版本号更新至 1.3.4；原有登录、聊天与记录同步等功能保持不变</li>
+  </ul>
+
+  <div class="two">
+    <div class="box"><div class="t">暂停服务</div><div class="c">账号登录 · 对话与消息发送 · 记录同步</div></div>
+    <div class="box ok"><div class="t">保持不变</div><div class="c">已保存数据 · 访问地址 xqasp.xyz</div></div>
+  </div>
+
+  <div class="note" id="note">
+    维护期间，访问本站将自动跳转至本页面。倒计时结束后，本页面自动切换为恢复状态并返回首页，无需重新部署文件或清除浏览器缓存。服务恢复后须登录账号方可使用。
+  </div>
+
+  <div class="btns">
+    <button class="primary" id="refreshBtn" type="button">刷新页面</button>
+    <a id="homeLink" href="index.html" hidden>返回首页</a>
+    <a href="notice-update.html">公告全文</a>
+    <a href="contact.html">联系作者</a>
+  </div>
+  <div class="sign">小琪AI 运维中心 · <span id="ver">1.3.4</span></div>
+</div>
+
+<script src="maintenance-config.js"></script>
+<script>
+(function(){
+  var cfg=window.XQ_MAINT||{};
+  var start=cfg.startAt?new Date(cfg.startAt).getTime():0;
+  var end=new Date(cfg.restoreAt||'2026-12-13T23:00:00+08:00').getTime();
+  if(cfg.version) document.getElementById('ver').textContent=cfg.version;
+
+  var forcedRestored=/[?&]restored=1/.test(location.search);
+  var forcedWait=/[?&]preview=1/.test(location.search);
+  var forcedNotYet=/[?&]notyet=1/.test(location.search);
+  var noJump=forcedRestored||forcedWait||forcedNotYet||/[?&]nojump=1/.test(location.search);
+  var card=document.getElementById('card');
+
+  function pad(n){return n<10?'0'+n:''+n}
+  function bj(ms){
+    try{
+      var parts=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',
+        month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+        .formatToParts(new Date(ms));
+      var g=function(t){var x=parts.filter(function(o){return o.type===t})[0];return x?x.value:''};
+      return g('month')+' 月 '+g('day')+' 日 '+g('hour')+':'+g('minute');
+    }catch(e){
+      var d=new Date(ms);
+      return (d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+pad(d.getHours())+':'+pad(d.getMinutes());
+    }
+  }
+  function fmt(ms,caption){
+    if(ms<0)ms=0;
+    var s=Math.floor(ms/1000);
+    var d=Math.floor(s/86400);s%=86400;
+    var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+    return caption+(d>0?d+' 天 ':'')+pad(h)+':'+pad(m)+':'+pad(x);
+  }
+  function state(){
+    if(forcedRestored)return 'done';
+    if(forcedNotYet)return 'notyet';
+    if(forcedWait)return 'wait';
+    var n=Date.now();
+    if(n>=end)return 'done';
+    if(start&&n<start)return 'notyet';
+    return 'wait';
+  }
+  function apply(s){
+    if(s==='done'){showRestored();return}
+    var isNotYet=s==='notyet';
+    card.classList.toggle('notyet',isNotYet);
+    document.getElementById('badgeTxt').textContent=isNotYet?'尚未开始':'更新维护中';
+    document.getElementById('title').textContent=isNotYet?'计划于 23:00 起暂停服务':'版本更新维护期间';
+    document.getElementById('sub').textContent=isNotYet
+      ? '当前服务正常，开始时间到达后自动跳转至维护页面。'
+      : '维护期间，账号登录、对话与消息发送及聊天记录同步暂停服务；已保存数据与访问地址保持不变。';
+    document.getElementById('timeK').textContent=isNotYet?'开始时间':'恢复时间';
+    document.getElementById('timeV').textContent=isNotYet
+      ? bj(start)+' 起，维护期 7 天'
+      : bj(end)+'（共 7 天）';
+    /* 强制预览且尚未到开始时间时，按完整 7 天窗口显示，避免超出窗口时长 */
+    var ref=isNotYet?Date.now():Math.max(Date.now(),start||Date.now());
+    document.getElementById('count').textContent=isNotYet
+      ? fmt(start-Date.now(),'距开始 ')
+      : fmt(end-ref,'距恢复 ');
+    document.getElementById('note').textContent=isNotYet
+      ? '上述时间之前站点保持正常访问。开始时间到达后，本页面自动切换为维护状态；恢复时间到达后自动放行并返回首页，无需重新部署文件或清除浏览器缓存。服务恢复后须登录账号方可使用。'
+      : '2026 年 12 月 13 日 23:00 倒计时结束后，本页面自动切换为恢复状态并返回首页，无需重新部署文件或清除浏览器缓存。刷新页面不提前结束维护。服务恢复后须登录账号方可使用。';
+    document.getElementById('homeLink').hidden=!isNotYet;
+    document.getElementById('refreshBtn').hidden=isNotYet;
+  }
+  function showRestored(){
+    if(card.classList.contains('done'))return;
+    card.classList.add('done');card.classList.remove('notyet');
+    document.getElementById('badgeTxt').textContent='维护已结束';
+    document.getElementById('title').textContent='服务已恢复';
+    document.getElementById('sub').textContent='维护已结束，页面即将返回首页；如未自动跳转，请使用下方入口。';
+    document.getElementById('note').textContent='服务恢复后须登录账号方可使用。如未自动跳转，请使用「前往首页」。';
+    var btns=document.querySelector('.btns');
+    var a=document.createElement('a');
+    a.href='index.html';a.className='primary';a.textContent='前往首页';
+    btns.insertBefore(a,btns.firstChild);
+    var r=document.getElementById('refreshBtn'); if(r)r.remove();
+    var h=document.getElementById('homeLink'); if(h)h.remove();
+    if(!noJump)
+      setTimeout(function(){location.replace('index.html');},1200);
+  }
+  function tick(){
+    if(card.classList.contains('done'))return;
+    apply(state());
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click',function(){location.reload()});
+  tick();
+  setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

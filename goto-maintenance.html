@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正在跳转 · 小琪AI</title>
+<!-- 1 秒兜底：脚本没跑起来也能到维护页 -->
+<meta http-equiv="refresh" content="1;url=maintenance.html">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:#f7f8fa;color:#5c6070;padding:24px;
+    font:14px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .box{text-align:center;max-width:340px}
+  .dot{width:28px;height:28px;margin:0 auto 16px;border-radius:50%;
+    border:3px solid #dfe4f5;border-top-color:#4d6bfe;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  a{display:inline-block;margin-top:14px;font-size:13px;color:#4d6bfe;text-decoration:none;
+    border:1px solid #dfe4f5;border-radius:8px;padding:8px 16px}
+  a:hover{background:#eef2ff}
+  #manual[hidden]{display:none}
+  @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="dot"></div>
+  <div id="tip">正在带你去维护页…</div>
+  <div id="manual" hidden><a id="go" href="maintenance.html">没跳？点这里</a></div>
+</div>
+<script src="maintenance-config.js"></script>
+<script>
+(function(){
+  var cfg=window.XQ_MAINT||{};
+  var now=Date.now();
+  var start=cfg.startAt?new Date(cfg.startAt).getTime():0;
+  var end=new Date(cfg.restoreAt||'2026-12-13T23:00:00+08:00').getTime();
+  var forcedRestored=/[?&]restored=1/.test(location.search);
+  /* 未到开始时间 / 已经恢复，都回首页；只有窗口期内才去维护页 */
+  var over=forcedRestored||now>=end||(start&&now<start);
+  var target=over?'index.html':'maintenance.html';
+  document.getElementById('tip').textContent=over
+    ? (now<start?'还没到停服时间，正在回首页…':'更新已经结束，正在回首页…')
+    : '正在带你去维护页…';
+  var a=document.getElementById('go');
+  a.href=target;a.textContent=over?'没跳？回首页':'没跳？去维护页';
+  setTimeout(function(){document.getElementById('manual').hidden=false;},2000);
+  /* replace 而不是 href：按后退不会回到这一页再跳一次 */
+  location.replace(target);
+})();
+</script>
+</body>
+</html>
