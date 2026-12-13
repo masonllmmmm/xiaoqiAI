@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网址提取文件 · 小琪AI</title>
+<style>
+  :root{--blue:#0a66c2;--blue2:#e8f2ff;--line:#dce7f5;--txt:#1b2b45;--sub:#6b7c96}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f8fe;font:15px/1.6 -apple-system,BlinkMacSystemFont,"WenQuanYi Micro Hei","PingFang SC",sans-serif;color:var(--txt)}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 14px 40px}
+  h1{font-size:20px;margin:6px 0 2px}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 22px rgba(20,60,120,.06)}
+  label{display:block;font-size:13px;color:var(--sub);margin-bottom:8px}
+  label+label{margin-top:16px}
+  input[type=url],input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none;color:var(--txt);background:#fff}
+  input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,102,194,.1)}
+  .btn{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--sub);margin-top:10px}
+  #result{margin-top:18px}
+  .file{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .ico{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:var(--blue2);display:grid;place-items:center;font-size:20px;color:var(--blue);font-weight:700}
+  .meta{min-width:0;flex:1}
+  .nameEdit{width:100%;font-weight:600;font-size:14px;border:1px dashed var(--line);border-radius:8px;padding:6px 8px;color:var(--txt);background:#fbfdff;outline:none;font-family:inherit}
+  .nameEdit:focus{border-color:var(--blue);border-style:solid;background:#fff;box-shadow:0 0 0 3px rgba(10,102,194,.08)}
+  .sub{color:var(--sub);font-size:12px;margin-top:4px}
+  .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .acts a{flex:1;min-width:130px;text-align:center;text-decoration:none;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}
+  .primary{background:var(--blue);color:#fff}
+  .ghost{background:var(--blue2);color:var(--blue)}
+  .warn{background:#fff7e6;border:1px solid #ffe0a3;color:#8a5a00;border-radius:12px;padding:12px;font-size:13px;margin-top:14px}
+  .bar{height:6px;background:var(--blue2);border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
+  @media(max-width:390px){.acts a{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>网址提取文件</h1>
+  <p class="lead">贴一个文件下载网址，提取到本机并生成可下载的文件卡片；保存名随时可改。不上传服务器、不经过后端。</p>
+
+  <div class="card">
+    <label for="u">文件下载网址</label>
+    <input id="u" type="url" placeholder="https://example.com/report.pdf" autocomplete="off">
+
+    <label for="nm">保存文件名（可留空自动识别，生成后还能改）</label>
+    <input id="nm" type="text" placeholder="例如：我的报告.pdf" autocomplete="off">
+
+    <button class="btn" id="go">提取并生成下载卡片</button>
+    <div class="bar" id="bar" hidden><i id="barIn"></i></div>
+    <div class="hint">支持 http / https。对方服务器需允许跨域才能在本页直接打包下载；否则自动降级为跳转原地址。</div>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var box = $('#result');
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  }); }
+  function human(n){
+    if(!n && n!==0) return '大小未知';
+    n = +n;
+    var u=['B','KB','MB','GB'], i=0;
+    while(n>=1024 && i<u.length-1){ n/=1024; i++; }
+    return (i===0? n : n.toFixed(1)) + u[i];
+  }
+  function guessName(url, cd){
+    var m = cd && /filename\*?\s*=\s*(?:UTF-8'')?"?([^";]+)"?/i.exec(cd);
+    if(m){ try{ return decodeURIComponent(m[1].trim()); }catch(e){ return m[1].trim(); } }
+    var p = new URL(url).pathname.split('/').pop();
+    try{ p = decodeURIComponent(p || ''); }catch(e){}
+    return p || 'download_file';
+  }
+  function extIcon(name){
+    var e = (name.split('.').pop()||'').toLowerCase();
+    if(/^(png|jpg|jpeg|gif|webp|svg|bmp)$/.test(e)) return '图';
+    if(/^(mp4|mov|webm|mkv)$/.test(e)) return '视';
+    if(/^(mp3|wav|m4a|flac)$/.test(e)) return '音';
+    if(/^(pdf)$/.test(e)) return 'PDF';
+    if(/^(zip|rar|7z|tar|gz)$/.test(e)) return '包';
+    if(/^(ppt|pptx)$/.test(e)) return 'PPT';
+    if(/^(doc|docx)$/.test(e)) return 'DOC';
+    if(/^(xls|xlsx|csv)$/.test(e)) return '表';
+    return '文';
+  }
+  function render(o){
+    box.innerHTML =
+      '<div class="file">'+
+        '<div class="ico" id="ico">'+esc(o.icon)+'</div>'+
+        '<div class="meta">'+
+          '<input class="nameEdit" id="rename" type="text" value="'+esc(o.name)+'" aria-label="保存文件名，可直接修改">'+
+          '<div class="sub">'+esc(o.size)+(o.note?' · '+esc(o.note):'')+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="acts">'+
+        '<a class="primary" id="dl" href="'+esc(o.href)+'" download="'+esc(o.name)+'">↓ 下载文件</a>'+
+        '<a class="ghost" href="'+esc(o.src)+'" target="_blank" rel="noopener">打开原地址 ↗</a>'+
+      '</div>'+
+      (o.warn?'<div class="warn">'+esc(o.warn)+'</div>':'')+
+      '<div class="hint" style="margin-top:12px">卡片里文件名可直接点着改，改完点「下载文件」即按新名保存。文件在你本机浏览器里生成，不经过小琪服务器。</div>';
+
+    // 重命名：同步更新下载名与类型图标
+    var rn = $('#rename'), dl = $('#dl'), ico = $('#ico');
+    rn.addEventListener('input', function(){
+      var v = rn.value.trim() || 'download_file';
+      dl.setAttribute('download', v);
+      ico.textContent = extIcon(v);
+    });
+  }
+
+  $('#go').addEventListener('click', async function(){
+    var url = $('#u').value.trim();
+    var custom = $('#nm').value.trim();
+    box.innerHTML = '';
+    if(!/^https?:\/\//i.test(url)){
+      box.innerHTML = '<div class="warn">请填 http:// 或 https:// 开头的文件网址。</div>';
+      return;
+    }
+    var btn = this, bar = $('#bar'), barIn = $('#barIn');
+    btn.disabled = true; btn.textContent = '正在提取文件…'; bar.hidden = false;
+
+    try{
+      var resp = await fetch(url, {mode:'cors', credentials:'omit'});
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      var cd = resp.headers.get('content-disposition');
+      var clen = resp.headers.get('content-length');
+      var total = clen ? +clen : 0;
+      var name = custom || guessName(url, cd);
+
+      var chunks = [], got = 0;
+      if(resp.body && resp.body.getReader){
+        var reader = resp.body.getReader();
+        while(true){
+          var r = await reader.read();
+          if(r.done) break;
+          chunks.push(r.value); got += r.value.length;
+          if(total) barIn.style.width = Math.min(got/total*100,100) + '%';
+        }
+      }else{
+        var ab = await resp.arrayBuffer();
+        chunks.push(new Uint8Array(ab)); got = ab.byteLength;
+      }
+      var blob = new Blob(chunks, {type: resp.headers.get('content-type') || 'application/octet-stream'});
+      var objUrl = URL.createObjectURL(blob);
+      render({
+        name:name, size:human(got||blob.size), icon:extIcon(name),
+        href:objUrl, src:url, note:'已取到本机',
+        warn: got > 80*1024*1024 ? '文件较大，浏览器内存里打包会比较吃力；超大文件建议用命令行版「网址提取文件.py」。' : ''
+      });
+    }catch(err){
+      // 跨域 / 防盗链 / 混合内容：降级为外链，不骗用户说成功
+      var name2 = custom || guessName(url, '');
+      render({
+        name:name2, size:'大小未知', icon:extIcon(name2),
+        href:url, src:url, note:'未能在本页打包',
+        warn:'对方服务器没开放跨域（或拒绝了本次请求）：' + (err && err.message ? err.message : '网络错误') + '。点「下载文件」会跳转原地址，由对方站点提供下载；跨站链接下浏览器可能忽略自定义文件名，最终名称以对方站点为准。'
+      });
+    }finally{
+      btn.disabled = false; btn.textContent = '提取并生成下载卡片';
+      bar.hidden = true; barIn.style.width = '0';
+    }
+  });
+})();
+</script>
+</body>
+</html>
